@@ -1,0 +1,15 @@
+:root {
+  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lead: clamp(1.125rem, 0.5vw + 0.95rem, 1.4375rem);
+  --text-title: clamp(1.25rem, 1.5vw + 0.75rem, 2.125rem); --text-section: clamp(2.125rem, 3.6vw + 0.75rem, 4.25rem); --text-display: var(--text-section);
+  --text-word: min(21.2vw, 58svh, 26rem);
+  --dur-short: 220ms; --dur-long: 700ms; --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --container: 1920px; --gutter: clamp(20px, 5vw, 96px);
+  --color-night: oklch(17% 0.03 240); --color-sea: oklch(24% 0.04 232); --color-morning: oklch(93% 0.025 215);
+  --color-foam: oklch(97% 0.012 85); --color-foam-2: oklch(87% 0.018 100); --color-ink: oklch(23% 0.035 245); --color-ink-2: oklch(37% 0.035 242);
+  --color-sun: oklch(76% 0.165 58); --color-paper: var(--color-morning); --color-muted: var(--color-ink-2); --color-accent: var(--color-sun); --color-focus: currentColor;
+  --font-body: "SUIT Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --font-display: var(--font-body);
+  --font-word: "Outfit", var(--font-body);
+  --tracking-display: -0.035em; --display-weight: 700; --radius-pill: 999px;
+  --z-nav: 300; --z-toast: 500;
+}

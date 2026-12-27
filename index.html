@@ -2,9 +2,58 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <title>내 웹사이트</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>goeast29 | 서동진 선생님의 수업 기록과 자료</title>
+  <meta name="description" content="수업에 필요한 도구를 직접 설계하고 개발합니다. 서동진 선생님의 수업 기록과 자료.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/sky.js" defer></script>
+  <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/visitors.js" defer></script>
 </head>
-<body>
-  <h1>안녕하세요, 첫 GitHub Pages입니다.</h1>
+<body data-tone="night" data-scene="0">
+  <canvas class="sky" aria-hidden="true"></canvas>
+  <a class="skip" href="#main">본문으로 바로 가기</a>
+  <header class="bar"><div class="wrap">
+    <a class="bar__name" href="index.html">goeast29</a>
+    <nav aria-label="주 메뉴"><a href="library.html">자료실</a><a href="https://github.com/goeast29">GitHub</a></nav>
+  </div></header>
+  <main id="main">
+    <section class="scene scene--dawn" id="hello">
+      <div class="wrap dawn">
+        <p class="dawn__line" data-in>수업에 필요한 도구를<br>직접 설계하고 개발합니다</p>
+        <h1 class="word" aria-label="goeast29"><span aria-hidden="true">g<span class="o"></span>east29</span></h1>
+        <div class="dawn__foot" data-in style="--i:2">
+          <p>서동진 선생님의 수업 기록과 자료</p>
+          <a class="go" href="#new" data-scene-link>새 자료 보기</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene scene--sea" id="about">
+      <div class="wrap sea">
+        <h2 data-in>교실의 문제를 찾아<br>쓸 수 있는 도구로 만듭니다</h2>
+        <div class="does">
+          <div data-in style="--i:1"><h3>설계</h3><p>수업 흐름에 맞춰 활동과 화면을 설계합니다.</p></div>
+          <div data-in style="--i:2"><h3>개발</h3><p>학급에서 쓰는 웹 도구와 수업 자료를 개발합니다.</p></div>
+          <div data-in style="--i:3"><h3>공유</h3><p>교실에서 써 보고 다듬은 결과물을 공개합니다.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene scene--day" id="new">
+      <div class="wrap day">
+        <div class="day__head" data-in><div><h2>새로 올린 자료</h2></div><a class="go" href="library.html">모두 보기</a></div>
+        <ul class="list" data-in style="--i:1">
+          <li>
+            <h3><a href="https://goeast29.github.io/class/grade6/economic-growth/">세계 소득 변화로 보는 우리나라 경제성장</a></h3>
+            <span class="meta">6학년 사회 웹 활동</span>
+            <span class="file file--open">열기</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+    <nav class="pager" aria-label="화면 이동"><button type="button" data-step="-1" aria-label="이전 화면"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><a href="#hello" data-scene-link aria-label="처음"><span>처음</span></a><a href="#about" data-scene-link aria-label="하는 일"><span>하는 일</span></a><a href="#new" data-scene-link aria-label="새 자료"><span>새 자료</span></a><button type="button" data-step="1" aria-label="다음 화면"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></nav>
+    <p class="visitors" data-visitors hidden><span>오늘 방문자 <b data-day></b></span><span>전체 방문자 <b data-all></b></span></p>
+  </main>
 </body>
 </html>
