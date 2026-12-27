@@ -15,7 +15,7 @@
   <a class="skip" href="#main">본문으로 바로 가기</a>
   <header class="bar"><div class="wrap">
     <a class="bar__name" href="index.html">goeast29</a>
-    <nav aria-label="주 메뉴"><a href="library.html" aria-current="page">자료실</a><a href="https://github.com/goeast29">GitHub</a></nav>
+    <nav aria-label="주 메뉴"><a href="library.html" aria-current="page">자료실</a><a href="https://www.youtube.com/@SDJclass" target="_blank" rel="noopener">유튜브</a><a href="https://github.com/goeast29">GitHub</a></nav>
   </div></header>
   <main id="main">
     <div class="wrap lib">
@@ -24,16 +24,22 @@
         <div class="search"><label for="q">자료 찾기</label><input id="q" type="search" placeholder="예: 6학년 사회" autocomplete="off"></div>
       </div>
       <h2 class="visually-hidden">자료 목록</h2>
-      <p class="count" data-count aria-live="polite">자료 1개</p>
-      <ul class="list" data-library>
+      <div class="lib__tools">
+        <p class="count" data-count aria-live="polite">자료 1개</p>
+        <div class="views" role="group" aria-label="보기 방식">
+          <button type="button" data-view="cards" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>썸네일</button>
+          <button type="button" data-view="list" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>목록</button>
+        </div>
+      </div>
+      <ul class="cards" data-library>
           <li>
-            <div><h3><a href="https://goeast29.github.io/class/grade6/economic-growth/">세계 소득 변화로 보는 우리나라 경제성장</a></h3><p>출발선이 비슷했던 나라를 찾고 그래프로 비교해요.</p></div>
+            <div><h3><a href="https://goeast29.github.io/class/grade6/economic-growth/">세계 1인당 국민총소득 변화로 알아보는 우리나라 경제성장</a></h3><p>출발선이 비슷했던 나라를 찾고 그래프로 비교해요.</p></div>
             <span class="meta">6학년 사회 웹 활동</span>
             <span class="file file--open">열기</span>
+            <img src="assets/thumbs/economic-growth.webp" width="1280" height="720" alt="">
           </li>
       </ul>
       <p class="empty" data-empty hidden>찾는 자료가 아직 없어요. 다른 낱말로 찾아보세요.</p>
-      <p class="visitors" data-visitors hidden><span>오늘 방문자 <b data-day></b></span><span>전체 방문자 <b data-all></b></span></p>
     </div>
   </main>
 </body>

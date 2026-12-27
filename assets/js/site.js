@@ -94,6 +94,20 @@ if (scenes.length) {
   measure();
 } else addEventListener('resize', fit);
 
+/* 자료실 보기 방식: 처음에는 썸네일, 고른 방식은 창을 닫을 때까지 기억 */
+const views = [...document.querySelectorAll('.views button')];
+if (views.length) {
+  const show = (name) => {
+    document.querySelector('[data-library]').className = name;
+    views.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
+  };
+  views.forEach((b) => b.addEventListener('click', () => {
+    show(b.dataset.view);
+    try { sessionStorage.setItem('view', b.dataset.view); } catch { /* 저장이 막혀도 보기는 바뀜 */ }
+  }));
+  try { if (sessionStorage.getItem('view') === 'list') show('list'); } catch { /* 기본 보기 유지 */ }
+}
+
 /* 자료실 검색 */
 const q = document.querySelector('#q');
 if (q) {
