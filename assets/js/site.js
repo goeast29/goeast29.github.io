@@ -145,7 +145,7 @@ if (views.length) {
   try { if (sessionStorage.getItem('view') === 'list') show('list'); } catch { /* 기본 보기 유지 */ }
 }
 
-/* 자료실: 종류(수업 자료, 선생님 도구), 학년, 과목, 검색을 함께 적용하고 고른 조건을 주소에 남김 */
+/* 자료실: 종류(수업 자료, 선생님 도구), 학년, 과목, 분류, 검색을 함께 적용하고 고른 조건을 주소에 남김 */
 const q = document.querySelector('#q');
 if (q) {
   const rows = [...document.querySelectorAll('[data-library] li')];
@@ -153,10 +153,12 @@ if (q) {
   const filters = document.querySelector('[data-filters]');
   const empty = document.querySelector('[data-empty]');
   const from = new URLSearchParams(location.search);
-  const state = { kind: from.get('kind') === 'tool' ? 'tool' : 'lesson', grade: from.get('grade') || '', subject: from.get('subject') || '' };
+  const state = { kind: from.get('kind') === 'tool' ? 'tool' : 'lesson', grade: from.get('grade') || '', subject: from.get('subject') || '', category: from.get('category') || '' };
+  const KEYS = { lesson: ['grade', 'subject'], tool: ['category'] };
   const SUBJECTS = ['국어', '도덕', '사회', '수학', '과학', '실과', '체육', '음악', '미술', '영어', '창체'];
-  const order = { grade: (a, b) => a - b, subject: (a, b) => (SUBJECTS.indexOf(a) + 1 || 99) - (SUBJECTS.indexOf(b) + 1 || 99) || a.localeCompare(b, 'ko') };
+  const order = { grade: (a, b) => a - b, subject: (a, b) => (SUBJECTS.indexOf(a) + 1 || 99) - (SUBJECTS.indexOf(b) + 1 || 99) || a.localeCompare(b, 'ko'), category: (a, b) => a.localeCompare(b, 'ko') };
   const lessons = rows.filter((r) => r.dataset.kind === 'lesson');
+  const tools = rows.filter((r) => r.dataset.kind === 'tool');
 
   const chips = (key, pool) => {
     const box = document.querySelector(`[data-filter="${key}"]`);
@@ -177,9 +179,10 @@ if (q) {
   const update = () => {
     chips('grade', lessons);
     chips('subject', lessons.filter((r) => !state.grade || r.dataset.grade === state.grade));
+    chips('category', tools);
     const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const found = (r) => words.every((w) => r.textContent.toLowerCase().includes(w));
-    const fits = (r) => r.dataset.kind === 'tool' || ((!state.grade || r.dataset.grade === state.grade) && (!state.subject || r.dataset.subject === state.subject));
+    const fits = (r) => KEYS[r.dataset.kind].every((k) => !state[k] || r.dataset[k] === state[k]);
     const tool = state.kind === 'tool';
     let shown = 0;
     rows.forEach((r) => { r.hidden = !(r.dataset.kind === state.kind && fits(r) && found(r)); if (!r.hidden) shown += 1; });
@@ -187,15 +190,16 @@ if (q) {
       b.setAttribute('aria-pressed', String(b.dataset.kind === state.kind));
       b.querySelector('[data-kind-count]').textContent = rows.filter((r) => r.dataset.kind === b.dataset.kind && found(r)).length;
     });
-    filters.hidden = tool || lessons.length === 0;
+    filters.hidden = false;
+    filters.querySelectorAll('[data-for]').forEach((g) => { g.hidden = g.dataset.for !== state.kind || g.querySelectorAll('button').length < 2; });
     document.querySelector('[data-q-label]').textContent = tool ? '도구 찾기' : '자료 찾기';
     q.placeholder = tool ? '도구 이름' : '예: 6학년 사회';
     document.querySelector('[data-count]').textContent = `${tool ? '도구' : '자료'} ${shown}개`;
     empty.hidden = shown > 0;
-    empty.textContent = tool && !rows.some((r) => r.dataset.kind === 'tool') ? '아직 올린 도구가 없어요.' : `찾는 ${tool ? '도구가' : '자료가'} 아직 없어요. 다른 낱말로 찾아보세요.`;
+    empty.textContent = tool && !tools.length ? '아직 올린 도구가 없습니다.' : `찾는 ${tool ? '도구가' : '자료가'} 아직 없습니다. 다른 낱말로 검색하시기 바랍니다.`;
     const to = new URLSearchParams();
     if (tool) to.set('kind', 'tool');
-    else ['grade', 'subject'].forEach((k) => { if (state[k]) to.set(k, state[k]); });
+    KEYS[state.kind].forEach((k) => { if (state[k]) to.set(k, state[k]); });
     history.replaceState(null, '', location.pathname + (`${to}` && `?${to}`) + location.hash);
   };
   kinds.forEach((b) => b.addEventListener('click', () => { state.kind = b.dataset.kind; update(); }));

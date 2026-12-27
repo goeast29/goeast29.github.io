@@ -122,7 +122,7 @@ html:not(.paged) main > .visitors { padding: var(--space-lg) var(--gutter); back
 .kinds button[aria-pressed="true"] { color: var(--color-ink); font-weight: 700; } .kinds button[aria-pressed="true"]::after { transform: none; }
 .kinds span { margin-left: var(--space-2xs); font-size: var(--text-md); letter-spacing: 0; }
 .js .filters { display: grid; gap: var(--space-xs); margin-bottom: var(--space-lg); }
-.filters > div { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: start; } .filters > div > span { line-height: 44px; font-weight: 600; }
+.filters > div[hidden] { display: none; } .filters > div:not([hidden]) { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: start; } .filters > div > span { line-height: 44px; font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
 .chips button { min-width: 44px; min-height: 44px; padding: 0 var(--space-md); border: 1px solid transparent; border-radius: var(--radius-pill); background: none; color: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; transition: background-color var(--dur-short) linear; }
 .chips button:hover { background: color-mix(in oklab, var(--color-ink) 12%, transparent); }

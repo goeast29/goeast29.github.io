@@ -5,14 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>자료실 | goeast29</title>
   <meta name="description" content="직접 만든 수업 자료와 선생님 도구를 찾아보는 곳입니다.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="goeast29">
+  <meta property="og:title" content="자료실 | goeast29">
+  <meta property="og:description" content="직접 만든 수업 자료와 선생님 도구를 찾아보는 곳입니다.">
+  <meta property="og:url" content="https://goeast29.github.io/library.html">
+  <meta property="og:image" content="https://goeast29.github.io/assets/og.jpg?v=0b0e985d">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <!-- 이 사이트의 아이콘. 수업 자료처럼 아이콘을 정하지 않은 페이지는 맨 위 폴더의 favicon.ico, apple-touch-icon.png가 나옴 -->
   <link rel="icon" href="assets/icons/site.svg?v=23c2bc6c" type="image/svg+xml" sizes="any">
   <link rel="icon" href="assets/icons/site-192.png?v=22b9004f" type="image/png" sizes="192x192">
   <link rel="icon" href="assets/icons/site-512.png?v=43c19e09" type="image/png" sizes="512x512">
   <link rel="apple-touch-icon" href="assets/icons/site-touch.png?v=d4b47e04">
-  <link rel="stylesheet" href="assets/css/style.css?v=288a3a3c">
+  <link rel="stylesheet" href="assets/css/style.css?v=179ddce8">
   <script src="assets/js/sky.js?v=fa4ef688" defer></script>
-  <script src="assets/js/site.js?v=5360d764" defer></script>
+  <script src="assets/js/site.js?v=369c66ed" defer></script>
   <script src="assets/js/visitors.js?v=b9a8e827" defer></script>
 </head>
 <body data-tone="day">
@@ -34,8 +43,9 @@
         <button type="button" data-kind="tool" aria-pressed="false">선생님 도구 <span data-kind-count></span></button>
       </div>
       <div class="filters" data-filters hidden>
-        <div role="group" aria-labelledby="by-grade"><span id="by-grade">학년</span><div class="chips" data-filter="grade"></div></div>
-        <div role="group" aria-labelledby="by-subject"><span id="by-subject">과목</span><div class="chips" data-filter="subject"></div></div>
+        <div role="group" aria-labelledby="by-grade" data-for="lesson"><span id="by-grade">학년</span><div class="chips" data-filter="grade"></div></div>
+        <div role="group" aria-labelledby="by-subject" data-for="lesson"><span id="by-subject">과목</span><div class="chips" data-filter="subject"></div></div>
+        <div role="group" aria-labelledby="by-category" data-for="tool"><span id="by-category">분류</span><div class="chips" data-filter="category"></div></div>
       </div>
       <div class="lib__tools">
         <p class="count" data-count aria-live="polite">자료 1개</p>
@@ -44,29 +54,35 @@
           <button type="button" data-view="list" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>목록</button>
         </div>
       </div>
-      <!-- 자료를 더할 때: 수업 자료는 data-kind="lesson" data-grade="6" data-subject="사회", 도구는 data-kind="tool". 학년과 과목 단추는 자료를 보고 저절로 생김 -->
+      <!-- 자료를 더할 때: 수업 자료는 data-kind="lesson" data-grade="6" data-subject="사회", 도구는 data-kind="tool" (분류가 있으면 data-category="교실놀이"). 학년, 과목, 분류 단추는 자료를 보고 저절로 생김. 설명은 "해요"가 아니라 "합니다"로 씀 -->
       <ul class="cards" data-library>
           <li data-kind="lesson" data-grade="6" data-subject="사회">
-            <div><h3><a href="https://goeast29.github.io/class/grade6/economic-growth/">세계 1인당 국민총소득 변화로 알아보는 우리나라 경제성장</a></h3><p>출발선이 비슷했던 나라를 찾고 그래프로 비교해요.</p></div>
+            <div><h3><a href="https://goeast29.github.io/class/grade6/economic-growth/">세계 1인당 국민총소득 변화로 알아보는 우리나라 경제성장</a></h3><p>출발선이 비슷했던 나라를 찾고 그래프로 비교합니다.</p></div>
             <span class="meta">6학년 2학기 사회 웹 활동</span>
             <span class="file file--open">열기</span>
             <img src="assets/thumbs/economic-growth.webp?v=42e5140c" width="1280" height="720" alt="">
           </li>
           <li data-kind="tool">
-            <div><h3><a href="https://goeast29.github.io/classroom-tools/">교실 도구</a></h3><p>QR코드, 단축 URL, 파일 변환을 한곳에서 해요.</p></div>
+            <div><h3><a href="https://goeast29.github.io/classroom-tools/">교실 도구</a></h3><p>QR코드, 주소 단축, 파일 변환 등 교사가 자주 쓰는 기능을 모은 도구입니다.</p></div>
             <span class="meta">웹 도구</span>
             <span class="file file--open">열기</span>
-            <img src="assets/thumbs/classroom-tools.webp?v=b0b5ad7b" width="1280" height="720" alt="">
+            <img src="assets/thumbs/classroom-tools.webp?v=154647d9" width="1280" height="720" alt="">
           </li>
           <!-- 소개만 하는 도구: 링크를 넣지 않음 -->
           <li data-kind="tool">
-            <div><h3>SDJ 업무공간</h3><p>일정, 출결, 시간표, 학급 기록을 한곳에서 관리하는 업무일지예요.</p></div>
+            <div><h3>업무공간</h3><p>일정, 출결, 시간표, 학급 기록을 한곳에서 관리하는 업무일지입니다.</p></div>
             <span class="meta">웹 앱</span>
             <span class="file">개인 문의</span>
-            <img src="assets/thumbs/work-journal.webp?v=1e67fbf6" width="1280" height="720" alt="">
+            <img src="assets/thumbs/work-journal.webp?v=abac4c31" width="1280" height="720" alt="">
+          </li>
+          <li data-kind="tool" data-category="교실놀이">
+            <div><h3><a href="https://mafia-game.goeast29.workers.dev/">교실 마피아 게임</a></h3><p>교실에서 태블릿으로 함께 하는 마피아 게임입니다.</p></div>
+            <span class="meta">교실놀이</span>
+            <span class="file file--open">열기</span>
+            <img src="assets/thumbs/mafia-game.webp?v=7363b97b" width="1280" height="720" alt="">
           </li>
       </ul>
-      <p class="empty" data-empty hidden>찾는 자료가 아직 없어요. 다른 낱말로 찾아보세요.</p>
+      <p class="empty" data-empty hidden>찾는 자료가 아직 없습니다. 다른 낱말로 검색하시기 바랍니다.</p>
     </div>
   </main>
 </body>

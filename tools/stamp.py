@@ -25,4 +25,10 @@ def stamp(page, pattern):
 # style.css가 부르는 파일부터 표시해야 style.css의 값도 맞음
 stamp(ROOT / "assets/css/style.css", r'(@import url\(")(\./[\w.-]+\.css)(?:\?v=\w+)?("\))')
 for html in sorted(ROOT.glob("*.html")):
-    stamp(html, r'((?:href|src)=")(assets/[\w./-]+)(?:\?v=\w+)?(")')
+    stamp(html, r'((?:href|src|content)="(?:https://goeast29\.github\.io/)?)(assets/[\w./-]+)(?:\?v=\w+)?(")')
+
+# 자료실 문구는 "합니다"로 씀
+for name in ("library.html", "assets/js/site.js"):
+    for n, line in enumerate((ROOT / name).read_text(encoding="utf-8").splitlines(), 1):
+        if re.search(r"[가-힣]요[.!?]", line):
+            raise SystemExit(f"'해요'로 끝나는 문구가 있음: {name}:{n} {line.strip()[:120]}")
