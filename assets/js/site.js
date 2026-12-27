@@ -5,16 +5,26 @@ const scenes = [...document.querySelectorAll('.scene')];
 const sky = window.makeSky(document.querySelector('.sky'));
 if (sky) root.classList.add('gl');
 
+/* 휴대폰과 태블릿은 창 대신 main 안에서 스크롤함. 창이 스크롤되면 사파리 주소창이 접히며 화면 높이가 바뀌어 넘기기가 어긋남 */
+const touch = matchMedia('(pointer: coarse)').matches;
+root.classList.toggle('touch', touch);
+const main = document.querySelector('#main');
+const inner = () => touch && scenes.length > 0 && root.classList.contains('paged');
+const place = () => (inner() ? main.scrollTop : scrollY);
+const view = () => (inner() ? main.clientHeight : innerHeight);
+const jump = (y) => { if (inner()) main.scrollTop = y; else scrollTo(0, y); };
+
 const sunLetter = document.querySelector('.word .o');
-const progress = () => (scenes.length ? Math.max(0, Math.min(scenes.length - 1, scrollY / innerHeight)) : 2);
+const progress = () => (scenes.length ? Math.max(0, Math.min(scenes.length - 1, place() / view())) : 2);
 
 /* 하늘 그리기 */
-let stale = true;
+let stale = true, clock = 0;
 const frame = (ms) => {
-  if (!still.matches || stale) { sky.draw(progress(), still.matches ? 0 : ms); stale = false; }
+  clock = still.matches ? 0 : ms;
+  if (!still.matches || stale) { sky.draw(progress(), clock); stale = false; }
   requestAnimationFrame(frame);
 };
-const fit = () => { if (sky) sky.size(sunLetter); stale = true; };
+const fit = () => { if (sky) { sky.size(sunLetter, place()); sky.draw(progress(), clock); } stale = true; };
 if (sky) { fit(); requestAnimationFrame(frame); document.fonts.ready.then(fit); }
 
 if (scenes.length) {
@@ -36,26 +46,29 @@ if (scenes.length) {
 
   /* 내용이 한 화면에 다 들어갈 때만 한 장면씩 넘김 */
   const measure = () => {
+    const was = place(), n = current;
     root.classList.add('paged');
-    const fits = scenes.every((s) => s.offsetHeight <= innerHeight + 2);
+    const fits = scenes.every((s) => s.offsetHeight <= view() + 2);
     root.classList.toggle('paged', fits);
+    if (touch && Math.abs(place() - was) > 1) jump(inner() && n >= 0 ? scenes[n].offsetTop : was);
     current = -1; mark(); fit();
   };
 
   const go = (n) => {
     n = Math.max(0, Math.min(scenes.length - 1, n));
-    const from = scrollY, to = scenes[n].offsetTop;
+    const from = place(), to = scenes[n].offsetTop, box = inner() ? main : root;
     if (moving || Math.abs(to - from) < 2) return;
-    if (still.matches) { scrollTo(0, to); return; }
+    if (still.matches) { jump(to); return; }
     moving = true; startedAt = performance.now();
-    root.style.scrollSnapType = 'none';
+    box.style.scrollSnapType = 'none';
     const time = 1150;
     const step = (now) => {
+      if (!moving) { box.style.scrollSnapType = ''; return; }
       const p = Math.min(1, Math.max(0, now - startedAt) / time);
       const e = p < 0.5 ? 8 * p ** 4 : 1 - (-2 * p + 2) ** 4 / 2;
-      scrollTo(0, from + (to - from) * e);
+      jump(from + (to - from) * e);
       if (p < 1) requestAnimationFrame(step);
-      else { moving = false; root.style.scrollSnapType = ''; }
+      else { moving = false; box.style.scrollSnapType = ''; }
     };
     requestAnimationFrame(step);
   };
@@ -85,14 +98,36 @@ if (scenes.length) {
   }));
   steps.forEach((b) => b.addEventListener('click', () => go(current + Number(b.dataset.step))));
   addEventListener('scroll', mark, { passive: true });
-  let last = innerWidth + 'x' + innerHeight;
+  main.addEventListener('scroll', mark, { passive: true });
+
+  /* 손가락이 닿으면 자동 넘김을 멈춤. 위쪽 메뉴나 점에서 시작한 밀기도 한 장면 넘김 */
+  main.addEventListener('touchstart', () => { moving = false; }, { passive: true });
+  document.querySelectorAll('.bar, .pager').forEach((el) => {
+    let y0 = null;
+    el.addEventListener('touchstart', (e) => { y0 = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+    el.addEventListener('touchend', (e) => {
+      if (y0 === null || !inner()) return;
+      const dy = y0 - e.changedTouches[0].clientY; y0 = null;
+      if (Math.abs(dy) > 40) go(current + Math.sign(dy));
+    }, { passive: true });
+  });
+
+  let last = innerWidth + 'x' + innerHeight, width = innerWidth;
   addEventListener('resize', () => {
+    /* 터치 기기에서 높이만 바뀐 것은 주소창이 움직인 것이라 위치를 건드리지 않음 */
+    if (touch && innerWidth === width) { fit(); return; }
+    width = innerWidth;
     const size = innerWidth + 'x' + innerHeight; if (size === last) return; last = size;
-    const n = current; measure(); if (!moving && root.classList.contains('paged')) scrollTo(0, scenes[n].offsetTop);
+    const n = current; measure(); if (!moving && (touch || root.classList.contains('paged'))) jump(scenes[n].offsetTop);
   });
   document.fonts.ready.then(measure);
   measure();
-} else addEventListener('resize', fit);
+  const linked = scenes.find((s) => `#${s.id}` === location.hash);
+  if (linked && inner()) jump(linked.offsetTop);
+} else {
+  let width = innerWidth;
+  addEventListener('resize', () => { if (!touch || innerWidth !== width) { width = innerWidth; fit(); } });
+}
 
 /* 자료실 보기 방식: 처음에는 썸네일, 고른 방식은 창을 닫을 때까지 기억 */
 const views = [...document.querySelectorAll('.views button')];

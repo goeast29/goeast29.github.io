@@ -66,10 +66,10 @@ window.makeSky = (canvas) => {
   const u = (n) => gl.getUniformLocation(pr, n), uR = u('R'), uT = u('t'), uTime = u('time'), uS = u('S0');
   let sun = [0.5, 0.35, 0.1];
   return {
-    size(el) {
-      const W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 1.5);
+    size(el, scrolled) {
+      const W = canvas.clientWidth, H = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(W * d); canvas.height = Math.round(H * d); gl.viewport(0, 0, canvas.width, canvas.height);
-      if (el) { const b = el.getBoundingClientRect(), y = b.top + scrollY; sun = [(b.left + b.width / 2) / H, 1 - (y + b.height / 2) / H, b.width / 2 / H]; }
+      if (el) { const b = el.getBoundingClientRect(), y = b.top + scrolled; sun = [(b.left + b.width / 2) / H, 1 - (y + b.height / 2) / H, b.width / 2 / H]; }
     },
     draw(t, ms) { gl.uniform2f(uR, canvas.width, canvas.height); gl.uniform1f(uT, t); gl.uniform1f(uTime, (ms / 1000) % 600); gl.uniform3fv(uS, sun); gl.drawArrays(gl.TRIANGLES, 0, 3); },
   };
