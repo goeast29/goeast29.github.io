@@ -33,8 +33,10 @@ if (scenes.length) {
   let current = -1, moving = false, startedAt = 0, lastWheel = 0;
 
   const mark = () => {
-    const n = Math.round(progress());
+    const at = progress(), n = Math.round(at);
     stale = true;
+    /* 터치에서는 글자가 손가락을 따라 바로 흐려지고 나타남 */
+    if (touch) scenes.forEach((s, i) => { const d = Math.min(1, Math.max(0, (Math.abs(i - at) - 0.05) / 0.5)); s.style.setProperty('--seen', (1 - d * d * (3 - 2 * d)).toFixed(3)); });
     if (n === current) return;
     current = n;
     body.dataset.scene = n;
@@ -143,15 +145,60 @@ if (views.length) {
   try { if (sessionStorage.getItem('view') === 'list') show('list'); } catch { /* 기본 보기 유지 */ }
 }
 
-/* 자료실 검색 */
+/* 자료실: 종류(수업 자료, 선생님 도구), 학년, 과목, 검색을 함께 적용하고 고른 조건을 주소에 남김 */
 const q = document.querySelector('#q');
 if (q) {
   const rows = [...document.querySelectorAll('[data-library] li')];
-  q.addEventListener('input', () => {
+  const kinds = [...document.querySelectorAll('.kinds button')];
+  const filters = document.querySelector('[data-filters]');
+  const empty = document.querySelector('[data-empty]');
+  const from = new URLSearchParams(location.search);
+  const state = { kind: from.get('kind') === 'tool' ? 'tool' : 'lesson', grade: from.get('grade') || '', subject: from.get('subject') || '' };
+  const SUBJECTS = ['국어', '도덕', '사회', '수학', '과학', '실과', '체육', '음악', '미술', '영어', '창체'];
+  const order = { grade: (a, b) => a - b, subject: (a, b) => (SUBJECTS.indexOf(a) + 1 || 99) - (SUBJECTS.indexOf(b) + 1 || 99) || a.localeCompare(b, 'ko') };
+  const lessons = rows.filter((r) => r.dataset.kind === 'lesson');
+
+  const chips = (key, pool) => {
+    const box = document.querySelector(`[data-filter="${key}"]`);
+    const values = [...new Set(pool.map((r) => r.dataset[key]).filter(Boolean))].sort(order[key]);
+    if (!values.includes(state[key])) state[key] = '';
+    const focused = box.contains(document.activeElement) ? document.activeElement.value : null;
+    box.replaceChildren(...['', ...values].map((v) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.value = v;
+      b.textContent = v === '' ? '전체' : key === 'grade' ? `${v}학년` : v;
+      b.setAttribute('aria-pressed', String(state[key] === v));
+      b.addEventListener('click', () => { state[key] = v; update(); });
+      return b;
+    }));
+    if (focused !== null) [...box.children].find((b) => b.value === focused)?.focus();
+  };
+
+  const update = () => {
+    chips('grade', lessons);
+    chips('subject', lessons.filter((r) => !state.grade || r.dataset.grade === state.grade));
     const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const found = (r) => words.every((w) => r.textContent.toLowerCase().includes(w));
+    const fits = (r) => r.dataset.kind === 'tool' || ((!state.grade || r.dataset.grade === state.grade) && (!state.subject || r.dataset.subject === state.subject));
+    const tool = state.kind === 'tool';
     let shown = 0;
-    rows.forEach((r) => { const text = r.textContent.toLowerCase(); r.hidden = !words.every((w) => text.includes(w)); if (!r.hidden) shown += 1; });
-    document.querySelector('[data-count]').textContent = `자료 ${shown}개`;
-    document.querySelector('[data-empty]').hidden = shown > 0;
-  });
+    rows.forEach((r) => { r.hidden = !(r.dataset.kind === state.kind && fits(r) && found(r)); if (!r.hidden) shown += 1; });
+    kinds.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.kind === state.kind));
+      b.querySelector('[data-kind-count]').textContent = rows.filter((r) => r.dataset.kind === b.dataset.kind && found(r)).length;
+    });
+    filters.hidden = tool || lessons.length === 0;
+    document.querySelector('[data-q-label]').textContent = tool ? '도구 찾기' : '자료 찾기';
+    q.placeholder = tool ? '도구 이름' : '예: 6학년 사회';
+    document.querySelector('[data-count]').textContent = `${tool ? '도구' : '자료'} ${shown}개`;
+    empty.hidden = shown > 0;
+    empty.textContent = tool && !rows.some((r) => r.dataset.kind === 'tool') ? '아직 올린 도구가 없어요.' : `찾는 ${tool ? '도구가' : '자료가'} 아직 없어요. 다른 낱말로 찾아보세요.`;
+    const to = new URLSearchParams();
+    if (tool) to.set('kind', 'tool');
+    else ['grade', 'subject'].forEach((k) => { if (state[k]) to.set(k, state[k]); });
+    history.replaceState(null, '', location.pathname + (`${to}` && `?${to}`) + location.hash);
+  };
+  kinds.forEach((b) => b.addEventListener('click', () => { state.kind = b.dataset.kind; update(); }));
+  q.addEventListener('input', update);
+  update();
 }

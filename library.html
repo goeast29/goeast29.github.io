@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>수업 자료실 | goeast29</title>
-  <meta name="description" content="직접 만든 수업 자료를 찾아 내려받는 곳입니다.">
+  <title>자료실 | goeast29</title>
+  <meta name="description" content="직접 만든 수업 자료와 선생님 도구를 찾아보는 곳입니다.">
   <link rel="stylesheet" href="assets/css/style.css">
   <script src="assets/js/sky.js" defer></script>
   <script src="assets/js/site.js" defer></script>
@@ -20,10 +20,18 @@
   <main id="main">
     <div class="wrap lib">
       <div class="lib__head">
-        <div><h1>수업 자료실</h1></div>
-        <div class="search"><label for="q">자료 찾기</label><input id="q" type="search" placeholder="예: 6학년 사회" autocomplete="off"></div>
+        <div><h1>자료실</h1></div>
+        <div class="search"><label for="q" data-q-label>자료 찾기</label><input id="q" type="search" placeholder="예: 6학년 사회" autocomplete="off"></div>
       </div>
       <h2 class="visually-hidden">자료 목록</h2>
+      <div class="kinds" role="group" aria-label="자료 종류">
+        <button type="button" data-kind="lesson" aria-pressed="true">수업 자료 <span data-kind-count></span></button>
+        <button type="button" data-kind="tool" aria-pressed="false">선생님 도구 <span data-kind-count></span></button>
+      </div>
+      <div class="filters" data-filters hidden>
+        <div role="group" aria-labelledby="by-grade"><span id="by-grade">학년</span><div class="chips" data-filter="grade"></div></div>
+        <div role="group" aria-labelledby="by-subject"><span id="by-subject">과목</span><div class="chips" data-filter="subject"></div></div>
+      </div>
       <div class="lib__tools">
         <p class="count" data-count aria-live="polite">자료 1개</p>
         <div class="views" role="group" aria-label="보기 방식">
@@ -31,12 +39,19 @@
           <button type="button" data-view="list" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>목록</button>
         </div>
       </div>
+      <!-- 자료를 더할 때: 수업 자료는 data-kind="lesson" data-grade="6" data-subject="사회", 도구는 data-kind="tool". 학년과 과목 단추는 자료를 보고 저절로 생김 -->
       <ul class="cards" data-library>
-          <li>
+          <li data-kind="lesson" data-grade="6" data-subject="사회">
             <div><h3><a href="https://goeast29.github.io/class/grade6/economic-growth/">세계 1인당 국민총소득 변화로 알아보는 우리나라 경제성장</a></h3><p>출발선이 비슷했던 나라를 찾고 그래프로 비교해요.</p></div>
-            <span class="meta">6학년 사회 웹 활동</span>
+            <span class="meta">6학년 2학기 사회 웹 활동</span>
             <span class="file file--open">열기</span>
             <img src="assets/thumbs/economic-growth.webp" width="1280" height="720" alt="">
+          </li>
+          <li data-kind="tool">
+            <div><h3><a href="https://goeast29.github.io/classroom-tools/">교실 도구</a></h3><p>QR코드, 단축 URL, 파일 변환을 한곳에서 해요.</p></div>
+            <span class="meta">웹 도구</span>
+            <span class="file file--open">열기</span>
+            <img src="assets/thumbs/classroom-tools.webp" width="1280" height="720" alt="">
           </li>
       </ul>
       <p class="empty" data-empty hidden>찾는 자료가 아직 없어요. 다른 낱말로 찾아보세요.</p>

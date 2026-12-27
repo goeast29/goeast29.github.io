@@ -5,7 +5,7 @@ window.makeSky = (canvas) => {
   const vert = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }';
   const frag = `
   precision highp float;
-  uniform vec2 R; uniform float t, time; uniform vec3 S0;
+  uniform vec2 R; uniform float t, time, shade; uniform vec3 S0;
   float k(float a, float b, float c, float d){ return t < 1. ? mix(a,b,t) : t < 2. ? mix(b,c,t-1.) : mix(c,d,t-2.); }
   vec3 k(vec3 a, vec3 b, vec3 c, vec3 d){ return t < 1. ? mix(a,b,t) : t < 2. ? mix(b,c,t-1.) : mix(c,d,t-2.); }
   float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
@@ -30,9 +30,12 @@ window.makeSky = (canvas) => {
     float s = clamp(w/1.2, .6, 1.);
     vec3 sun = k(S0, vec3(w*.80, .80+.065*s, .062*s), vec3(w*.60, .84, .085*s), vec3(w*.34, .165, .042*s));
     float dist = distance(q, sun.xy);
+    /* 작은 휴대폰은 약력이 하늘까지 올라와서 소개 장면에서만 배경을 어둡게 하고(해는 그대로), 넘어가며 서서히 걷음 */
+    float veil = shade * (1. - smoothstep(0., t < 1. ? .5 : .75, abs(t - 1.))) * smoothstep(.1, .22, 1. - q.y);
+    vec3 night = vec3(.024,.07,.106);
     vec3 c;
     if (q.y >= h) {
-      c = sky(q, h, sun, max(dist-sun.z, 0.));
+      c = mix(sky(q, h, sun, max(dist-sun.z, 0.)), night, .6 * veil);
       float disc = smoothstep(sun.z+.0016, sun.z-.0016, dist);
       vec3 sc = k(vec3(1.,.64,.30), vec3(1.,.97,.84), vec3(1.,.98,.92), vec3(1.,.66,.34));
       sc = mix(sc, k(vec3(.98,.42,.18), vec3(1.,.90,.66), vec3(1.,.97,.88), vec3(.99,.46,.20)), clamp((sun.y-q.y)/sun.z*.5+.5, 0., 1.));
@@ -51,6 +54,7 @@ window.makeSky = (canvas) => {
       float path = exp(-pow(abs(q.x-sun.x + (n-.5)*.05)/width, 2.));
       float glint = smoothstep(.50, .68, ch) * path * exp(-dep*k(4.2,3.6,2.,7.));
       c += k(vec3(1.,.50,.20), vec3(1.,.70,.38), vec3(.5), vec3(1.,.50,.22)) * glint * k(.95,.85,.2,.75);
+      c = mix(c, night, .72 * veil);
     }
     c += (hash(gl_FragCoord.xy + fract(time)*61.) - .5) * .028;
     gl_FragColor = vec4(c, 1.);
@@ -63,7 +67,7 @@ window.makeSky = (canvas) => {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p');
   const at = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-  const u = (n) => gl.getUniformLocation(pr, n), uR = u('R'), uT = u('t'), uTime = u('time'), uS = u('S0');
+  const u = (n) => gl.getUniformLocation(pr, n), uR = u('R'), uT = u('t'), uTime = u('time'), uS = u('S0'), uShade = u('shade'), small = matchMedia('(max-width: 44rem) and (max-height: 740px)');
   let sun = [0.5, 0.35, 0.1];
   return {
     size(el, scrolled) {
@@ -71,6 +75,6 @@ window.makeSky = (canvas) => {
       canvas.width = Math.round(W * d); canvas.height = Math.round(H * d); gl.viewport(0, 0, canvas.width, canvas.height);
       if (el) { const b = el.getBoundingClientRect(), y = b.top + scrolled; sun = [(b.left + b.width / 2) / H, 1 - (y + b.height / 2) / H, b.width / 2 / H]; }
     },
-    draw(t, ms) { gl.uniform2f(uR, canvas.width, canvas.height); gl.uniform1f(uT, t); gl.uniform1f(uTime, (ms / 1000) % 600); gl.uniform3fv(uS, sun); gl.drawArrays(gl.TRIANGLES, 0, 3); },
+    draw(t, ms) { gl.uniform2f(uR, canvas.width, canvas.height); gl.uniform1f(uT, t); gl.uniform1f(uShade, small.matches ? 1 : 0); gl.uniform1f(uTime, (ms / 1000) % 600); gl.uniform3fv(uS, sun); gl.drawArrays(gl.TRIANGLES, 0, 3); },
   };
 };
