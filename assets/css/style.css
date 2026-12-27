@@ -2,14 +2,18 @@
  * hero: the name standing on the horizon · nav: three links and a dot pager · footer: none, visitors in the corner · imagery: a live sky drawn in WebGL, video thumbnails · signature: the o that rises
  * axes: dark/geometric-sans/warm · posture: full sky · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: E, text crosses a moving sky; type is kept on the dark sea or the pale morning */
-@import url("https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css");
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@500&display=swap");
 @import url("./tokens.css?v=25357174");
 @import url("./base.css?v=34e7325c");
+
+/* 글꼴은 화면을 막지 않게 여기서 바로 부름. Outfit을 못 받으면 SUIT로 보임 */
+@font-face { font-family: "SUIT Variable"; font-weight: 100 900; font-display: swap; src: url("../fonts/SUIT-Variable.woff2") format("woff2"); }
+@font-face { font-family: "Outfit"; font-weight: 500; font-display: swap; src: url("https://fonts.gstatic.com/s/outfit/v15/QGYyz_MVcBeNP4NjuGObqx1XmO1I4QK1O4a0Ew.woff2") format("woff2"); unicode-range: U+0000-00FF; }
 
 html { background: var(--color-night); }
 body { color: var(--color-foam); }
 body[data-tone="day"] { color: var(--color-ink); }
+/* 하늘을 그리지 못하는 컴퓨터: 자료실은 아침 바탕색 */
+html:not(.gl) body:not([data-scene]) { background: var(--color-morning); }
 .sky { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; display: block; }
 .wrap { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
 .skip { position: fixed; left: var(--gutter); top: var(--space-md); z-index: var(--z-toast); padding: var(--space-sm) var(--space-md); background: var(--color-ink); color: var(--color-foam); clip-path: inset(50%); }
@@ -148,6 +152,24 @@ html:not(.paged) main > .visitors { padding: var(--space-lg) var(--gutter); back
 .list img { display: none; }
 .empty { padding-block: var(--space-xl); font-size: var(--text-title); }
 .lib .list li { min-height: 96px; } .lib .list h3 + p { color: var(--color-ink-2); }
+.empty:has(+ .go:not([hidden])) { padding-bottom: var(--space-md); }
+.lib .go { border: 0; background: var(--color-ink); color: var(--color-foam); cursor: pointer; } .lib .go:hover { background: var(--color-ink-2); }
+.meta time { display: block; color: var(--color-ink-2); font-weight: 400; }
+.fresh { display: inline-block; padding: 0 var(--space-xs); border-radius: var(--radius-pill); background: var(--color-sun); color: var(--color-ink); font-size: var(--text-sm); font-weight: 700; line-height: 1.6; letter-spacing: 0; vertical-align: 0.15em; white-space: nowrap; }
+.cards li { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; } .lib .list li { grid-template-columns: minmax(0, 1fr) 13rem 7rem 5rem; } .lib li > .file { grid-column: -2 / -1; }
+.qr-open { position: relative; z-index: 1; min-height: 44px; padding: 0 var(--space-md); border: 1px solid var(--color-ink); border-radius: var(--radius-pill); background: none; font-size: var(--text-sm); font-weight: 600; white-space: nowrap; cursor: pointer; }
+.qr-open:hover { background: var(--color-ink); color: var(--color-foam); } .qr-open:active { transform: translateY(1px); }
+.qr { width: min(92vw, 40rem, 78svh); padding: var(--space-lg); border: 0; border-radius: 24px; background: white; color: var(--color-ink); text-align: center; } .qr::backdrop { background: color-mix(in oklab, var(--color-night) 80%, transparent); }
+.qr h2 { font-size: 1.375rem; } .qr__code { width: min(100%, 56svh); margin: var(--space-lg) auto var(--space-md); } .qr__code svg { display: block; width: 100%; height: auto; } .qr p { margin-bottom: var(--space-md); overflow-wrap: anywhere; } .qr .go { background: var(--color-ink); color: var(--color-foam); border: 0; cursor: pointer; }
+.guide-open { position: relative; z-index: 1; min-height: 44px; padding: 0; border: 0; background: none; font-size: var(--text-sm); font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; } .guide-open:hover { text-decoration-thickness: 2px; }
+.guide { width: min(92vw, 44rem); max-height: 88svh; padding: var(--space-lg); border: 0; border-radius: 24px; background: white; color: var(--color-ink); overflow-y: auto; overscroll-behavior: contain; } .guide::backdrop { background: color-mix(in oklab, var(--color-night) 80%, transparent); }
+.guide h2 { font-size: 1.375rem; word-break: keep-all; } .guide dl { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: var(--space-md); margin-block: var(--space-lg); } .guide dt { font-weight: 700; } .guide dd { margin: 0; word-break: keep-all; }
+.guide ol { display: grid; gap: var(--space-sm); margin: 0; padding-left: 1.25em; list-style: decimal; } .guide b { display: block; } .guide .go { background: var(--color-ink); color: var(--color-foam); border: 0; cursor: pointer; }
+.terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); margin-top: var(--space-2xl, 5rem); padding-top: var(--space-lg); border-top: 1px solid color-mix(in oklab, var(--color-ink) 30%, transparent); font-size: var(--text-sm); } .terms h2 { margin-bottom: var(--space-xs); font-size: 1rem; } .terms p { max-width: 34em; word-break: keep-all; } .terms a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-underline-offset: 0.25em; }
+@media (max-width: 44rem) { .terms, .guide dl { grid-template-columns: minmax(0, 1fr); } .guide dl { gap: var(--space-xs); } .guide dd { margin-bottom: var(--space-sm); } }
+.mail { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); } .mail > [data-mail] { font-size: 1rem; font-weight: 600; user-select: all; }
+.mail__copy { min-height: 44px; padding: 0 var(--space-md); border: 1px solid var(--color-ink); border-radius: var(--radius-pill); background: none; font-size: var(--text-sm); font-weight: 600; cursor: pointer; } .mail__copy:hover { background: var(--color-ink); color: var(--color-foam); } .mail__copy:active { transform: translateY(1px); }
+.lost { display: grid; align-content: center; justify-items: start; gap: var(--space-lg); padding-bottom: 140px; } .lost__go { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 
 @media (max-width: 60rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bio { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-xl); } .bio__me { grid-column: 1 / -1; } }
 @media (max-width: 44rem) {
@@ -163,7 +185,7 @@ html:not(.paged) main > .visitors { padding: var(--space-lg) var(--gutter); back
   .lib { padding-top: 104px; } .lib__head { gap: var(--space-lg); margin-bottom: var(--space-xl); } .js .kinds { gap: var(--space-lg); margin-bottom: var(--space-md); }
   .videos { grid-template-columns: minmax(0, 1fr); } .videos a { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; } .videos h3 { font-size: 1.125rem; }
   .day__head { align-items: center; } .day__head .go { min-height: 48px; padding-inline: var(--space-md); }
-  .list li, .lib .list li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-md); align-content: center; min-height: 84px; padding-block: var(--space-sm); }
+  .lib .list li { grid-template-columns: minmax(0, 1fr) auto auto; } .list li { grid-template-columns: minmax(0, 1fr) auto; } .list li, .lib .list li { gap: 0 var(--space-md); align-content: center; min-height: 84px; padding-block: var(--space-sm); }
   .list li > :first-child { grid-column: 1 / -1; } .list .meta { font-size: var(--text-sm); }
 }
 /* 높이가 낮은 노트북 화면 */
@@ -185,4 +207,12 @@ html:not(.paged) main > .visitors { padding: var(--space-lg) var(--gutter); back
 @media (max-width: 44rem) and (max-height: 600px) {
   .scene { padding-block: 68px 52px; }
   .bio { gap: var(--space-sm); } .bio__part p { line-height: 1.35; } .videos { gap: var(--space-sm); margin-top: 0; }
+}
+
+/* 휴대폰을 가로로 눕힌 화면 */
+@media (orientation: landscape) and (max-height: 480px) {
+  :root { --text-word: min(21.2vw, 36svh); }
+  .bar .wrap { min-height: 64px; } .scene { padding-block: 68px 48px; }
+  .dawn__line { font-size: 1.375rem; } .dawn__line br { display: none; }
+  .word { bottom: calc(36svh - 48px); }
 }

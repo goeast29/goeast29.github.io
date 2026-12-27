@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /docs/
+Disallow: /tools/
+
+Sitemap: https://goeast29.github.io/sitemap.xml

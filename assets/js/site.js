@@ -2,7 +2,8 @@ const root = document.documentElement, body = document.body;
 root.classList.add('js');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const scenes = [...document.querySelectorAll('.scene')];
-const sky = window.makeSky(document.querySelector('.sky'));
+const canvas = document.querySelector('.sky');
+let sky = window.makeSky(canvas);
 if (sky) root.classList.add('gl');
 
 /* 휴대폰과 태블릿은 창 대신 main 안에서 스크롤함. 창이 스크롤되면 사파리 주소창이 접히며 화면 높이가 바뀌어 넘기기가 어긋남 */
@@ -15,17 +16,29 @@ const view = () => (inner() ? main.clientHeight : innerHeight);
 const jump = (y) => { if (inner()) main.scrollTop = y; else scrollTo(0, y); };
 
 const sunLetter = document.querySelector('.word .o');
-const progress = () => (scenes.length ? Math.max(0, Math.min(scenes.length - 1, place() / view())) : 2);
+const progress = () => {
+  if (!scenes.length) return 2;
+  const y = place(), end = scenes.length - 1;
+  if (root.classList.contains('paged')) return Math.max(0, Math.min(end, y / view()));
+  /* 한 장면이 화면보다 길 때: 실제 장면 위치에 맞추고, 다음 장면이 꽤 올라온 뒤에 하늘을 바꿈 */
+  const i = Math.max(0, scenes.findLastIndex((s) => s.offsetTop <= y + 1));
+  if (i === end) return end;
+  return i + Math.max(0, ((y - scenes[i].offsetTop) / (scenes[i + 1].offsetTop - scenes[i].offsetTop) - 0.3) / 0.7);
+};
 
 /* 하늘 그리기 */
-let stale = true, clock = 0;
+let stale = true, clock = 0, drawn = 0;
 const frame = (ms) => {
   clock = still.matches ? 0 : ms;
-  if (!still.matches || stale) { sky.draw(progress(), clock); stale = false; }
+  /* 배터리 절약: 자료실은 바뀔 때만, 첫 페이지는 가만히 있을 때 1초에 30번만 그림 */
+  if (sky && (stale || (scenes.length && !still.matches && ms - drawn > 30))) { sky.draw(progress(), clock); stale = false; drawn = ms; }
   requestAnimationFrame(frame);
 };
 const fit = () => { if (sky) { sky.size(sunLetter, place()); sky.draw(progress(), clock); } stale = true; };
 if (sky) { fit(); requestAnimationFrame(frame); document.fonts.ready.then(fit); }
+/* 그리는 도중 그래픽이 끊기면 바탕색으로 바꾸고, 돌아오면 다시 그림 */
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); sky = null; root.classList.remove('gl'); });
+canvas.addEventListener('webglcontextrestored', () => { sky = window.makeSky(canvas); if (sky) { root.classList.add('gl'); fit(); } });
 
 if (scenes.length) {
   const links = [...document.querySelectorAll('.pager a')];
@@ -152,6 +165,8 @@ if (q) {
   const kinds = [...document.querySelectorAll('.kinds button')];
   const filters = document.querySelector('[data-filters]');
   const empty = document.querySelector('[data-empty]');
+  const elsewhere = document.querySelector('[data-elsewhere]');
+  const texts = new Map(rows.map((r) => [r, r.textContent.toLowerCase()]));
   const from = new URLSearchParams(location.search);
   const state = { kind: from.get('kind') === 'tool' ? 'tool' : 'lesson', grade: from.get('grade') || '', subject: from.get('subject') || '', category: from.get('category') || '' };
   const KEYS = { lesson: ['grade', 'subject'], tool: ['category'] };
@@ -181,7 +196,7 @@ if (q) {
     chips('subject', lessons.filter((r) => !state.grade || r.dataset.grade === state.grade));
     chips('category', tools);
     const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const found = (r) => words.every((w) => r.textContent.toLowerCase().includes(w));
+    const found = (r) => words.every((w) => texts.get(r).includes(w));
     const fits = (r) => KEYS[r.dataset.kind].every((k) => !state[k] || r.dataset[k] === state[k]);
     const tool = state.kind === 'tool';
     let shown = 0;
@@ -197,6 +212,16 @@ if (q) {
     document.querySelector('[data-count]').textContent = `${tool ? '도구' : '자료'} ${shown}개`;
     empty.hidden = shown > 0;
     empty.textContent = tool && !tools.length ? '아직 올린 도구가 없습니다.' : `찾는 ${tool ? '도구가' : '자료가'} 아직 없습니다. 다른 낱말로 검색하시기 바랍니다.`;
+    /* 여기에 없으면 다른 조건이나 다른 종류에서 찾은 것을 알려 줌 */
+    const same = rows.filter((r) => r.dataset.kind === state.kind && found(r)).length;
+    const other = rows.filter((r) => r.dataset.kind !== state.kind && found(r)).length;
+    elsewhere.hidden = shown > 0 || !(same || (words.length && other));
+    if (!elsewhere.hidden) {
+      const name = tool ? '수업 자료' : '선생님 도구';
+      empty.textContent = same ? `고른 조건에는 없고, 전체에서 ${same}개를 찾았습니다.` : `${tool ? '선생님 도구' : '수업 자료'}에는 없고, ${name}에서 ${other}개를 찾았습니다.`;
+      elsewhere.textContent = same ? '전체에서 보기' : `${name}에서 보기`;
+      elsewhere.onclick = () => { KEYS.lesson.concat(KEYS.tool).forEach((k) => { state[k] = ''; }); if (!same) state.kind = tool ? 'lesson' : 'tool'; update(); q.focus(); };
+    }
     const to = new URLSearchParams();
     if (tool) to.set('kind', 'tool');
     KEYS[state.kind].forEach((k) => { if (state[k]) to.set(k, state[k]); });
@@ -205,4 +230,71 @@ if (q) {
   kinds.forEach((b) => b.addEventListener('click', () => { state.kind = b.dataset.kind; update(); }));
   q.addEventListener('input', update);
   update();
+
+  /* 올린 지 14일이 안 된 것에 표시 */
+  rows.forEach((r) => {
+    if (!(Date.now() - new Date(`${r.dataset.date}T00:00:00+09:00`) < 14 * 864e5)) return;
+    const b = document.createElement('span');
+    b.className = 'fresh'; b.textContent = r.dataset.kind === 'tool' ? '새 도구' : '새 자료';
+    r.querySelector('h3').append(' ', b);
+  });
+
+  /* 이메일 주소 복사. 복사가 막힌 브라우저에서는 주소를 선택해 줌 */
+  const copy = document.querySelector('[data-copy]');
+  if (copy) {
+    const mail = document.querySelector('[data-mail]'), done = document.querySelector('[data-copied]');
+    let timer;
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(mail.textContent);
+        done.textContent = '복사했습니다';
+      } catch {
+        getSelection().selectAllChildren(mail);
+        done.textContent = '주소를 선택했습니다. 직접 복사하시기 바랍니다';
+      }
+      clearTimeout(timer); timer = setTimeout(() => { done.textContent = ''; }, 4000);
+    });
+  }
+
+  /* 수업 안내: data-guide가 있는 자료에 단추를 만듦 */
+  rows.forEach((r) => {
+    const g = r.dataset.guide && document.getElementById(r.dataset.guide);
+    if (!g) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'guide-open'; b.textContent = '수업 안내'; b.setAttribute('aria-haspopup', 'dialog');
+    b.addEventListener('click', () => { g.showModal(); g.scrollTop = 0; });
+    g.addEventListener('click', (e) => { if (e.target === g) g.close(); });
+    r.querySelector('h3').parentElement.append(b);
+  });
+
+  /* QR코드: 링크가 있는 자료마다 단추를 만들고, 누르면 크게 보여 줌 */
+  const box = document.createElement('dialog');
+  box.className = 'qr'; box.setAttribute('aria-labelledby', 'qr-title');
+  box.innerHTML = '<h2 id="qr-title"></h2><div class="qr__code" role="img" aria-label="QR코드"></div><p></p><button class="go" type="button">닫기</button>';
+  document.body.append(box);
+  box.querySelector('button').addEventListener('click', () => box.close());
+  box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+  let maker;
+  const load = () => (maker ??= new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'assets/vendor/qrcode-generator-2.0.4.js'; s.onload = ok; s.onerror = () => { maker = undefined; no(); };
+    document.head.append(s);
+  }));
+  rows.forEach((r) => {
+    const a = r.querySelector('h3 a');
+    if (!a) return;
+    const b = document.createElement('button'), name = a.textContent;
+    b.type = 'button'; b.className = 'qr-open'; b.textContent = 'QR코드'; b.setAttribute('aria-label', `${name} QR코드 보기`);
+    b.addEventListener('click', async () => {
+      try { await load(); } catch { return; }
+      const code = window.qrcode(0, 'M');
+      code.addData(a.href); code.make();
+      box.querySelector('h2').textContent = name;
+      box.querySelector('.qr__code').innerHTML = code.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+      box.querySelector('p').textContent = a.href.replace(/^https:\/\/|\/$/g, '');
+      box.showModal();
+    });
+    r.querySelector('.file').before(b);
+  });
 }
