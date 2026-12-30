@@ -10,6 +10,7 @@
 
 자료를 새로 올릴 때:
 
+- `library.html`에서 `data-kind`로 탭을 정합니다: `lesson`(수업 자료), `play`(교실 놀이), `tool`(선생님 도구).
 - `library.html`에 `data-date`와 `<time>`으로 올린 날짜를 적습니다. 새 자료 표시(14일)와 QR코드 단추는 저절로 생깁니다.
 - `assets/og/`에 1200x630 JPG를 넣고, 자료의 html에 `og:` 태그를 적습니다. 카카오톡 링크 미리보기에 쓰입니다.
 - `sitemap.xml`에 주소를 더합니다.

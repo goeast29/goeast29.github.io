@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>자료실 | goeast29</title>
-  <meta name="description" content="직접 만든 수업 자료와 선생님 도구를 찾아보는 곳입니다.">
+  <meta name="description" content="직접 만든 수업 자료, 교실 놀이, 선생님 도구를 찾아보는 곳입니다.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="goeast29">
   <meta property="og:title" content="자료실 | goeast29">
-  <meta property="og:description" content="직접 만든 수업 자료와 선생님 도구를 찾아보는 곳입니다.">
+  <meta property="og:description" content="직접 만든 수업 자료, 교실 놀이, 선생님 도구를 찾아보는 곳입니다.">
   <meta property="og:url" content="https://goeast29.github.io/library.html">
   <meta property="og:image" content="https://goeast29.github.io/assets/og.jpg?v=0b0e985d">
   <meta property="og:image:width" content="1200">
@@ -20,9 +20,9 @@
   <link rel="icon" href="assets/icons/site-192.png?v=22b9004f" type="image/png" sizes="192x192">
   <link rel="icon" href="assets/icons/site-512.png?v=43c19e09" type="image/png" sizes="512x512">
   <link rel="apple-touch-icon" href="assets/icons/site-touch.png?v=d4b47e04">
-  <link rel="stylesheet" href="assets/css/style.css?v=8af4eafb">
+  <link rel="stylesheet" href="assets/css/style.css?v=f93d7155">
   <script src="assets/js/sky.js?v=fa4ef688" defer></script>
-  <script src="assets/js/site.js?v=bba1303e" defer></script>
+  <script src="assets/js/site.js?v=040f07ac" defer></script>
   <script src="assets/js/visitors.js?v=b9a8e827" defer></script>
 </head>
 <body data-tone="day">
@@ -41,12 +41,12 @@
       <h2 class="visually-hidden">자료 목록</h2>
       <div class="kinds" role="group" aria-label="자료 종류">
         <button type="button" data-kind="lesson" aria-pressed="true">수업 자료 <span data-kind-count></span></button>
+        <button type="button" data-kind="play" aria-pressed="false">교실 놀이 <span data-kind-count></span></button>
         <button type="button" data-kind="tool" aria-pressed="false">선생님 도구 <span data-kind-count></span></button>
       </div>
       <div class="filters" data-filters hidden>
         <div role="group" aria-labelledby="by-grade" data-for="lesson"><span id="by-grade">학년</span><div class="chips" data-filter="grade"></div></div>
         <div role="group" aria-labelledby="by-subject" data-for="lesson"><span id="by-subject">과목</span><div class="chips" data-filter="subject"></div></div>
-        <div role="group" aria-labelledby="by-category" data-for="tool"><span id="by-category">분류</span><div class="chips" data-filter="category"></div></div>
       </div>
       <div class="lib__tools">
         <p class="count" data-count aria-live="polite">자료 1개</p>
@@ -55,7 +55,7 @@
           <button type="button" data-view="list" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>목록</button>
         </div>
       </div>
-      <!-- 자료를 더할 때: 수업 자료는 data-kind="lesson" data-grade="6" data-subject="사회", 도구는 data-kind="tool" (분류가 있으면 data-category="교실놀이"). 학년, 과목, 분류 단추는 자료를 보고 저절로 생김. 설명은 "해요"가 아니라 "합니다"로 씀. data-date와 time에는 올린 날짜. 새 자료 표시(14일)와 QR코드 단추는 저절로 생김 -->
+      <!-- 자료를 더할 때: 수업 자료는 data-kind="lesson" data-grade="6" data-subject="사회", 교실 놀이는 data-kind="play", 선생님 도구는 data-kind="tool". 학년, 과목 단추는 자료를 보고 저절로 생김. 설명은 "해요"가 아니라 "합니다"로 씀. data-date와 time에는 올린 날짜. 새 자료 표시(14일)와 QR코드 단추는 저절로 생김 -->
       <ul class="cards" data-library>
           <li data-date="2026-12-27" data-guide="guide-economic-growth" data-kind="lesson" data-grade="6" data-subject="사회">
             <div><h3><a href="https://goeast29.github.io/class/grade6/economic-growth/">세계 1인당 국민총소득 변화로 알아보는 우리나라 경제성장</a></h3><p>출발선이 비슷했던 나라를 찾고 그래프로 비교합니다.</p></div>
@@ -76,9 +76,15 @@
             <span class="file">개인 문의</span>
             <img src="assets/thumbs/work-journal.webp?v=abac4c31" width="1280" height="720" alt="">
           </li>
-          <li data-date="2026-12-27" data-kind="tool" data-category="교실놀이">
+          <li data-date="2026-12-31" data-kind="play">
+            <div><h3><a href="https://picture-quiz.goeast29.workers.dev/">뭘 그렸게?</a></h3><p>한 명이 그림을 그리면 친구들이 낱말을 맞히는 웹게임입니다. 시간이 지나면 초성 힌트가 나옵니다.</p></div>
+            <span class="meta">교실 놀이<time datetime="2026-12-31">2026. 12. 31.</time></span>
+            <span class="file file--open">열기</span>
+            <img src="assets/thumbs/picture-quiz.webp?v=cdc51361" width="1280" height="720" alt="">
+          </li>
+          <li data-date="2026-12-27" data-kind="play">
             <div><h3><a href="https://mafia-game.goeast29.workers.dev/">교실 마피아 게임</a></h3><p>학생 한 명이 집 한 채가 되는 마피아 웹게임입니다. 마피아에게 당한 집은 불이 꺼집니다.</p></div>
-            <span class="meta">교실놀이<time datetime="2026-12-27">2026. 12. 27.</time></span>
+            <span class="meta">교실 놀이<time datetime="2026-12-27">2026. 12. 27.</time></span>
             <span class="file file--open">열기</span>
             <img src="assets/thumbs/mafia-game.webp?v=99e55915" width="1280" height="720" alt="">
           </li>

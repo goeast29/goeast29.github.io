@@ -189,6 +189,8 @@ html:not(.paged) main > .visitors { padding: var(--space-lg) var(--gutter); back
   .lib .list li { grid-template-columns: minmax(0, 1fr) auto auto; } .list li { grid-template-columns: minmax(0, 1fr) auto; } .list li, .lib .list li { gap: 0 var(--space-md); align-content: center; min-height: 84px; padding-block: var(--space-sm); }
   .list li > :first-child { grid-column: 1 / -1; } .list .meta { font-size: var(--text-sm); }
 }
+/* 좁은 휴대폰에서도 탭 세 개가 한 줄에 들어감 */
+@media (max-width: 23rem) { .js .kinds { gap: 0; justify-content: space-between; } .kinds button { font-size: 1.0625rem; } .kinds span { margin-left: 2px; font-size: var(--text-sm); } .paged .visitors { gap: var(--space-xs); font-size: 0.75rem; } }
 /* 높이가 낮은 노트북 화면 */
 @media (min-width: 44.01rem) and (max-height: 780px) {
   :root { --text-word: min(21.2vw, 44svh); --text-section: clamp(2rem, 6svh, 2.875rem); --text-title: clamp(1.125rem, 3.4svh, 1.625rem); }
@@ -204,6 +206,8 @@ html:not(.paged) main > .visitors { padding: var(--space-lg) var(--gutter); back
   .scene { padding-block: 76px var(--space-2xl); }
   .bio { gap: var(--space-md); } .bio__name { font-size: 2.75rem; } .bio__me p { margin-top: var(--space-xs); } .bio__part h3 { margin-bottom: var(--space-xs); } .bio__part ul { gap: var(--space-xs); }
 }
+/* 낮은 휴대폰에서도 새로 올린 자료 5개가 한 화면에 들어감 */
+@media (max-width: 44rem) and (max-height: 650px) { .scene .list li { min-height: 68px; padding-block: 4px; } .day { gap: var(--space-md); } .day__head h2 { font-size: min(var(--text-section), 7.6vw); white-space: nowrap; } }
 /* 아이폰 SE처럼 아주 낮은 화면 */
 @media (max-width: 44rem) and (max-height: 600px) {
   .scene { padding-block: 68px 52px; }
