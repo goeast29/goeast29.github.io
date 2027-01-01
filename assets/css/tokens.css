@@ -8,7 +8,7 @@
   --color-night: oklch(17% 0.03 240); --color-sea: oklch(24% 0.04 232); --color-morning: oklch(93% 0.025 215);
   --color-foam: oklch(97% 0.012 85); --color-foam-2: oklch(87% 0.018 100); --color-ink: oklch(23% 0.035 245); --color-ink-2: oklch(37% 0.035 242);
   --color-sun: oklch(76% 0.165 58); --color-paper: var(--color-morning); --color-muted: var(--color-ink-2); --color-accent: var(--color-sun); --color-focus: currentColor;
-  --font-body: "SUIT Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --font-display: var(--font-body);
+  --font-body: "Goeast Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --font-display: var(--font-body);
   --font-word: "Outfit", var(--font-body);
   --tracking-display: -0.035em; --display-weight: 700; --radius-pill: 999px;
   --z-nav: 300; --z-toast: 500;

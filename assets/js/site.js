@@ -43,7 +43,8 @@ canvas.addEventListener('webglcontextrestored', () => { sky = window.makeSky?.(c
 if (scenes.length) {
   const links = [...document.querySelectorAll('.pager a')];
   const steps = [...document.querySelectorAll('.pager button')];
-  let current = -1, moving = false, startedAt = 0, lastWheel = 0;
+  let current = -1, moving = false, startedAt = 0, lastWheel = 0, ready = false;
+  const kept = scenes[history.state?.scene];
 
   const mark = () => {
     const at = progress(), n = Math.round(at);
@@ -55,6 +56,8 @@ if (scenes.length) {
     body.dataset.scene = n;
     body.dataset.tone = scenes[n].classList.contains('scene--day') ? 'day' : 'night';
     scenes.forEach((s, i) => s.classList.toggle('is-on', i === n || !root.classList.contains('paged')));
+    /* 다른 페이지에 갔다가 뒤로 오면 보던 화면을 다시 엶 */
+    if (ready) try { history.replaceState({ scene: n }, ''); } catch { /* 기억하지 못해도 넘기기는 됨 */ }
     links.forEach((a, i) => (i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     steps.forEach((b) => { b.disabled = !scenes[n + Number(b.dataset.step)]; });
   };
@@ -112,6 +115,13 @@ if (scenes.length) {
     e.preventDefault(); go(scenes.findIndex((s) => `#${s.id}` === a.hash));
   }));
   steps.forEach((b) => b.addEventListener('click', () => go(current + Number(b.dataset.step))));
+  /* Tab 키로 다른 화면의 링크에 가면 그 화면에 딱 맞춤 */
+  main.addEventListener('focusin', (e) => {
+    const s = e.target.closest('.scene');
+    if (!s || !root.classList.contains('paged') || !e.target.matches(':focus-visible')) return;
+    const fix = () => { if (document.activeElement === e.target && Math.abs(place() - s.offsetTop) > 1) { moving = false; jump(s.offsetTop); } };
+    fix(); requestAnimationFrame(fix);
+  });
   addEventListener('scroll', mark, { passive: true });
   main.addEventListener('scroll', mark, { passive: true });
 
@@ -137,8 +147,9 @@ if (scenes.length) {
   });
   document.fonts.ready.then(measure);
   measure();
-  const linked = scenes.find((s) => `#${s.id}` === location.hash);
+  const linked = kept ?? scenes.find((s) => `#${s.id}` === location.hash);
   if (linked && inner()) jump(linked.offsetTop);
+  ready = true;
 } else {
   let width = innerWidth;
   addEventListener('resize', () => { if (!touch || innerWidth !== width) { width = innerWidth; fit(); } });
@@ -292,13 +303,19 @@ if (q) {
     const b = document.createElement('button'), name = a.textContent;
     b.type = 'button'; b.className = 'qr-open'; b.textContent = 'QR코드'; b.setAttribute('aria-label', `${name} QR코드 보기`);
     b.addEventListener('click', async () => {
-      try { await load(); } catch { return; }
+      const say = box.querySelector('p');
+      box.querySelector('h2').textContent = name;
+      try { await load(); } catch {
+        box.classList.add('qr--lost'); say.textContent = 'QR코드를 만들지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주시기 바랍니다.';
+        if (!box.open) box.showModal();
+        return;
+      }
+      box.classList.remove('qr--lost');
       const code = window.qrcode(0, 'M');
       code.addData(a.href); code.make();
-      box.querySelector('h2').textContent = name;
       box.querySelector('.qr__code').innerHTML = code.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
-      box.querySelector('p').textContent = a.href.replace(/^https:\/\/|\/$/g, '');
-      box.showModal();
+      say.textContent = a.href.replace(/^https:\/\/|\/$/g, '');
+      if (!box.open) box.showModal();
     });
     r.querySelector('.file').before(b);
   });

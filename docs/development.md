@@ -18,6 +18,8 @@
 
 SUIT 글꼴(`assets/fonts/`, OFL)과 QR코드 부품(`assets/vendor/`, MIT)은 사이트 안에 둡니다.
 
+글꼴은 `tools/font.py`가 여러 파일로 나눕니다. 사이트에 쓰인 글자는 첫 파일에 모여 있고, 나머지는 필요할 때만 받습니다. 새 글을 많이 넣으면 다시 실행합니다. 실행하지 않아도 글자는 바르게 나옵니다.
+
 수업 안내는 `library.html` 아래쪽의 `<dialog class="guide">`에 적고, 자료에 `data-guide="그 id"`를 답니다.
 
 유튜브 최신 영상은 깃허브가 하루 한 번 `tools/videos.py`로 바꿉니다. 저장소에 저절로 올라온 커밋이 있을 수 있으니 고치기 전에 `git pull`을 먼저 합니다.
